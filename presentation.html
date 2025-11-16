@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Rome Antique - Présentation Interactive</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .presentation-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            z-index: 10;
+        }
+
+        .slide.prev {
+            transform: translateX(-100%);
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 4.5rem;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 30px;
+            background: linear-gradient(45deg, #ffd700, #ffed4e, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.5)); }
+            to { filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.8)); }
+        }
+
+        h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: #ffd700;
+            text-align: center;
+        }
+
+        h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 2rem;
+            font-weight: 600;
+            margin: 25px 0 15px 0;
+            color: #ffed4e;
+        }
+
+        p, li {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        .content-box {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 1200px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .content-box::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .content-box::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .content-box::-webkit-scrollbar-thumb {
+            background: rgba(255, 215, 0, 0.5);
+            border-radius: 10px;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .column {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        li {
+            padding-left: 30px;
+            position: relative;
+            margin-bottom: 12px;
+        }
+
+        li:before {
+            content: "⚔️";
+            position: absolute;
+            left: 0;
+        }
+
+        .timeline {
+            position: relative;
+            padding: 30px 0;
+        }
+
+        .timeline-item {
+            display: flex;
+            margin-bottom: 30px;
+            position: relative;
+            padding-left: 50px;
+        }
+
+        .timeline-item:before {
+            content: "";
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: -30px;
+            width: 3px;
+            background: linear-gradient(180deg, #ffd700, #ff6b6b);
+        }
+
+        .timeline-item:last-child:before {
+            display: none;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 5px;
+            top: 5px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ffd700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-date {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffd700;
+            margin-bottom: 8px;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.2), rgba(255, 215, 0, 0.2));
+            border-left: 5px solid #ffd700;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 107, 107, 0.1));
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(255, 215, 0, 0.4);
+        }
+
+        .stat-number {
+            font-family: 'Cinzel', serif;
+            font-size: 3rem;
+            font-weight: 900;
+            color: #ffd700;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 1.1rem;
+            color: #fff;
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            background: rgba(255, 215, 0, 0.2);
+            border: 2px solid #ffd700;
+            color: #ffd700;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-family: 'Cinzel', serif;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn:hover {
+            background: #ffd700;
+            color: #1a1a2e;
+            transform: scale(1.1);
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.5);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .slide-counter {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            font-family: 'Cinzel', serif;
+            font-size: 1.3rem;
+            color: #ffd700;
+            background: rgba(255, 215, 0, 0.1);
+            padding: 15px 25px;
+            border-radius: 50px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #ffd700;
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-100vh) translateX(100px); opacity: 0; }
+        }
+
+        .emperor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .emperor-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid rgba(255, 215, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .emperor-card:hover {
+            border-color: #ffd700;
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+        }
+
+        .emperor-name {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+
+        .intro-slide {
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.9), rgba(15, 52, 96, 0.9));
+        }
+
+        .subtitle {
+            font-size: 1.8rem;
+            color: #ffed4e;
+            margin-top: 20px;
+            font-style: italic;
+        }
+
+        .quote {
+            font-size: 1.5rem;
+            font-style: italic;
+            color: #ffed4e;
+            text-align: center;
+            padding: 30px;
+            border-left: 5px solid #ffd700;
+            border-right: 5px solid #ffd700;
+            margin: 30px 0;
+            background: rgba(255, 215, 0, 0.05);
+        }
+
+        .map-container {
+            width: 100%;
+            height: 400px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .map-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            h2 { font-size: 2rem; }
+            h3 { font-size: 1.5rem; }
+            p, li { font-size: 1rem; }
+            .slide { padding: 30px; }
+            .two-column { grid-template-columns: 1fr; }
+        }
+
+        .architecture-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 25px 0;
+        }
+
+        .arch-card {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 107, 107, 0.05));
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .arch-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(255, 215, 0, 0.3);
+            border-color: #ffd700;
+        }
+
+        .arch-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.6rem;
+            color: #ffd700;
+            margin-bottom: 15px;
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #ffd700, #ff6b6b);
+            transition: width 0.3s ease;
+            z-index: 1001;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-bar" id="progressBar"></div>
+    <div class="slide-counter" id="slideCounter">1 / 15</div>
+    <div class="particles" id="particles"></div>
+    
+    <div class="presentation-container">
+        <!-- Slide 1: Titre -->
+        <div class="slide active intro-slide" data-slide="1">
+            <h1>🏛️ LA ROME ANTIQUE 🏛️</h1>
+            <p class="subtitle">De la Fondation Légendaire à l'Empire Éternel</p>
+            <div class="quote">
+                "Roma Aeterna - Rome Éternelle"
+            </div>
+            <div class="stat-grid" style="max-width: 900px;">
+                <div class="stat-card">
+                    <span class="stat-number">753</span>
+                    <span class="stat-label">av. J.-C.<br>Fondation</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">1200</span>
+                    <span class="stat-label">Années<br>d'Histoire</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">5M</span>
+                    <span class="stat-label">km²<br>à son apogée</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">70M</span>
+                    <span class="stat-label">Habitants<br>dans l'Empire</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: La Fondation Légendaire -->
+        <div class="slide" data-slide="2">
+            <div class="content-box">
+                <h2>🐺 La Fondation Légendaire de Rome</h2>
+                
+                <h3>Le Mythe de Romulus et Rémus</h3>
+                <p>Selon la légende, Rome fut fondée le <strong>21 avril 753 av. J.-C.</strong> par Romulus, descendant du héros troyen Énée. L'histoire raconte que les jumeaux Romulus et Rémus, fils du dieu Mars et de la vestale Rhéa Silvia, furent abandonnés dans le Tibre et sauvés par une louve qui les allaita.</p>
+                
+                <div class="highlight-box">
+                    <strong>🏺 Les Origines Historiques :</strong>
+                    <p>Les fouilles archéologiques confirment l'existence de villages sur les collines de Rome dès le VIIIe siècle av. J.-C. Les Latins, peuple indo-européen, s'installèrent dans la région du Latium. Rome fut probablement fondée par la fusion de plusieurs villages situés sur les sept collines : Palatin, Aventin, Capitole, Quirinal, Viminal, Esquilin et Cælius.</p>
+                </div>
+
+                <h3>Les Sept Rois de Rome (753-509 av. J.-C.)</h3>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Romulus (753-715 av. J.-C.)</div>
+                            <p>Fondateur légendaire, créa le Sénat, organisa l'enlèvement des Sabines pour peupler Rome.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Numa Pompilius (715-673 av. J.-C.)</div>
+                            <p>Roi pacifique, organisa la religion romaine, créa le calendrier et les collèges de prêtres.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Tullus Hostilius (673-642 av. J.-C.)</div>
+                            <p>Roi guerrier, détruisit Albe-la-Longue et intégra sa population à Rome.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Ancus Marcius (642-617 av. J.-C.)</div>
+                            <p>Fonda le port d'Ostie, construisit le premier pont sur le Tibre.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Tarquin l'Ancien (617-579 av. J.-C.)</div>
+                            <p>D'origine étrusque, développa l'urbanisme, construisit le Circus Maximus.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Servius Tullius (579-535 av. J.-C.)</div>
+                            <p>Réforma l'armée et la société, construisit les murailles serviennes.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Tarquin le Superbe (535-509 av. J.-C.)</div>
+                            <p>Dernier roi, tyran cruel chassé après le viol de Lucrèce par son fils.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: La République Romaine -->
+        <div class="slide" data-slide="3">
+            <div class="content-box">
+                <h2>🏛️ La République Romaine (509-27 av. J.-C.)</h2>
+                
+                <h3>Les Institutions Républicaines</h3>
+                <div class="two-column">
+                    <div class="column">
+                        <h3>Le Sénat</h3>
+                        <ul>
+                            <li>300 membres (sénateurs) issus de l'aristocratie</li>
+                            <li>Contrôle la politique étrangère et les finances</li>
+                            <li>Autorité morale suprême : <em>Senatus Populusque Romanus</em> (SPQR)</li>
+                            <li>Membres nommés à vie par les censeurs</li>
+                        </ul>
+                    </div>
+                    <div class="column">
+                        <h3>Les Magistrats</h3>
+                        <ul>
+                            <li><strong>Consuls (2)</strong> : pouvoir exécutif suprême, commandent l'armée</li>
+                            <li><strong>Préteurs</strong> : administration de la justice</li>
+                            <li><strong>Édiles</strong> : gestion de la ville, jeux publics</li>
+                            <li><strong>Questeurs</strong> : finances publiques</li>
+                            <li><strong>Tribuns de la plèbe</strong> : défendent les intérêts du peuple</li>
+                            <li><strong>Censeurs</strong> : recensement, mœurs publiques</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>L'Expansion Territoriale</h3>
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <span class="stat-number">264-146</span>
+                        <span class="stat-label">Guerres Puniques<br>contre Carthage</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">218</span>
+                        <span class="stat-label">Hannibal traverse<br>les Alpes</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">146</span>
+                        <span class="stat-label">Destruction de<br>Carthage</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">58-50</span>
+                        <span class="stat-label">César conquiert<br>la Gaule</span>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <strong>⚔️ Les Grandes Conquêtes :</strong>
+                    <ul>
+                        <li><strong>Italie</strong> (509-264 av. J.-C.) : Unification de la péninsule italienne</li>
+                        <li><strong>Méditerranée occidentale</strong> (264-146 av. J.-C.) : Sicile, Sardaigne, Corse, Espagne, Afrique du Nord</li>
+                        <li><strong>Méditerranée orientale</strong> (200-146 av. J.-C.) : Grèce, Macédoine, Asie Mineure</li>
+                        <li><strong>Gaule</strong> (58-50 av. J.-C.) : Conquête par Jules César</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: La Crise de la République -->
+        <div class="slide" data-slide="4">
+            <div class="content-box">
+                <h2>⚔️ La Crise de la République et les Guerres Civiles</h2>
+                
+                <h3>Les Conflits Sociaux</h3>
+                <div class="highlight-box">
+                    <strong>Les Gracques (133-121 av. J.-C.)</strong>
+                    <p><strong>Tiberius Gracchus</strong> (133 av. J.-C.) et <strong>Caius Gracchus</strong> (123-121 av. J.-C.), tribuns de la plèbe, tentèrent des réformes agraires pour redistribuer les terres aux paysans pauvres. Leur assassinat marqua le début de la violence politique à Rome.</p>
+                </div>
+
+                <h3>Les Grands Généraux et la Guerre Civile</h3>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">107-86 av. J.-C. - Marius</div>
+                            <p>Réforme l'armée, permet aux prolétaires de s'engager. Consul 7 fois, rival de Sulla.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">82-79 av. J.-C. - Sulla</div>
+                            <p>Dictateur, massacre ses opposants (proscriptions), renforce le pouvoir du Sénat.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">73-71 av. J.-C. - Spartacus</div>
+                            <p>Révolte des esclaves gladiateurs. Crassus écrase la rébellion, 6000 esclaves crucifiés.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">60 av. J.-C. - Premier Triumvirat</div>
+                            <p>Alliance secrète entre <strong>César</strong>, <strong>Pompée</strong> et <strong>Crassus</strong> pour contrôler Rome.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">49 av. J.-C. - César franchit le Rubicon</div>
+                            <p>"Alea jacta est" (Le sort en est jeté). Début de la guerre civile contre Pompée.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">44 av. J.-C. - Assassinat de César</div>
+                            <p>Poignardé aux Ides de Mars (15 mars) par Brutus, Cassius et des sénateurs. "Tu quoque, mi fili!"</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">43 av. J.-C. - Second Triumvirat</div>
+                            <p><strong>Octave</strong>, <strong>Marc Antoine</strong> et <strong>Lépide</strong>. Proscriptions massives (Cicéron assassiné).</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">31 av. J.-C. - Bataille d'Actium</div>
+                            <p>Octave vainc Marc Antoine et Cléopâtre. Fin de la République.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: L'Empire Romain - Auguste -->
+        <div class="slide" data-slide="5">
+            <div class="content-box">
+                <h2>👑 L'Empire Romain : Auguste et la Pax Romana</h2>
+                
+                <h3>Auguste (27 av. J.-C. - 14 ap. J.-C.)</h3>
+                <div class="highlight-box">
+                    <p><strong>Octave</strong>, petit-neveu et fils adoptif de César, devient <strong>Auguste</strong> ("le vénérable") en 27 av. J.-C. Il fonde le <strong>Principat</strong>, régime qui conserve les apparences républicaines tout en concentrant tous les pouvoirs.</p>
+                </div>
+
+                <div class="two-column">
+                    <div class="column">
+                        <h3>Réformes d'Auguste</h3>
+                        <ul>
+                            <li>Réorganise l'administration provinciale</li>
+                            <li>Crée la garde prétorienne (9000 hommes)</li>
+                            <li>Réforme l'armée : 28 légions permanentes</li>
+                            <li>Développe le réseau routier</li>
+                            <li>Embellit Rome : "J'ai trouvé Rome de brique, je la laisse de marbre"</li>
+                            <li>Encourage les arts et la littérature (Virgile, Horace, Ovide)</li>
+                        </ul>
+                    </div>
+                    <div class="column">
+                        <h3>La Pax Romana</h3>
+                        <ul>
+                            <li>Période de paix relative (27 av. J.-C. - 180 ap. J.-C.)</li>
+                            <li>Prospérité économique sans précédent</li>
+                            <li>Développement du commerce méditerranéen</li>
+                            <li>Urbanisation massive</li>
+                            <li>Diffusion de la culture gréco-romaine</li>
+                            <li>Construction d'infrastructures monumentales</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>Les Dynasties Impériales</h3>
+                <div class="emperor-grid">
+                    <div class="emperor-card">
+                        <div class="emperor-name">Julio-Claudiens</div>
+                        <p><strong>27 av. J.-C. - 68 ap. J.-C.</strong></p>
+                        <p>Auguste, Tibère, Caligula, Claude, Néron</p>
+                    </div>
+                    <div class="emperor-card">
+                        <div class="emperor-name">Flaviens</div>
+                        <p><strong>69-96 ap. J.-C.</strong></p>
+                        <p>Vespasien, Titus, Domitien</p>
+                    </div>
+                    <div class="emperor-card">
+                        <div class="emperor-name">Antonins</div>
+                        <p><strong>96-192 ap. J.-C.</strong></p>
+                        <p>Nerva, Trajan, Hadrien, Antonin, Marc Aurèle, Commode</p>
+                    </div>
+                    <div class="emperor-card">
+                        <div class="emperor-name">Sévères</div>
+                        <p><strong>193-235 ap. J.-C.</strong></p>
+                        <p>Septime Sévère, Caracalla, Élagabal, Sévère Alexandre</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Les Grands Empereurs -->
+        <div class="slide" data-slide="6">
+            <div class="content-box">
+                <h2>🦅 Les Grands Empereurs Romains</h2>
+                
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Tibère (14-37)</div>
+                            <p>Successeur d'Auguste, administrateur compétent mais impopulaire. Se retire à Capri.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Caligula (37-41)</div>
+                            <p>Empereur fou et cruel, se prend pour un dieu, assassiné par la garde prétorienne.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Claude (41-54)</div>
+                            <p>Conquiert la Bretagne (43), excellent administrateur, empoisonné par Agrippine.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Néron (54-68)</div>
+                            <p>Incendie de Rome (64), persécution des chrétiens, artiste mégalomane, suicide.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Vespasien (69-79)</div>
+                            <p>Restaure l'ordre après la guerre civile, construit le Colisée. "Vae, puto deus fio!"</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Titus (79-81)</div>
+                            <p>Inaugure le Colisée, éruption du Vésuve détruit Pompéi (79).</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Trajan (98-117)</div>
+                            <p>Optimus Princeps, empire à son extension maximale, conquiert la Dacie, forum de Trajan.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Hadrien (117-138)</div>
+                            <p>Consolide les frontières, mur d'Hadrien en Bretagne, philhellène, villa d'Hadrien à Tivoli.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Marc Aurèle (161-180)</div>
+                            <p>Empereur-philosophe stoïcien, "Pensées pour moi-même", guerres contre les Germains.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Dioclétien (284-305)</div>
+                            <p>Tétrarchie (4 empereurs), réorganise l'empire, persécution des chrétiens, abdique.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Constantin (306-337)</div>
+                            <p>Édit de Milan (313) : liberté religieuse, conversion au christianisme, fonde Constantinople (330).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: L'Armée Romaine -->
+        <div class="slide" data-slide="7">
+            <div class="content-box">
+                <h2>⚔️ L'Armée Romaine : La Machine de Guerre Parfaite</h2>
+                
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <span class="stat-number">28-30</span>
+                        <span class="stat-label">Légions sous<br>Auguste</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">5000</span>
+                        <span class="stat-label">Soldats par<br>légion</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">25</span>
+                        <span class="stat-label">Années de<br>service</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">30km</span>
+                        <span class="stat-label">Marche par<br>jour</span>
+                    </div>
+                </div>
+
+                <h3>Organisation de la Légion</h3>
+                <div class="two-column">
+                    <div class="column">
+                        <h3>Structure Hiérarchique</h3>
+                        <ul>
+                            <li><strong>Légat</strong> : commandant de la légion</li>
+                            <li><strong>Tribuns</strong> : 6 officiers supérieurs</li>
+                            <li><strong>Centurions</strong> : 60 par légion, commandent une centurie (80 hommes)</li>
+                            <li><strong>Optio</strong> : adjoint du centurion</li>
+                            <li><strong>Légionnaires</strong> : soldats citoyens romains</li>
+                            <li><strong>Auxiliaires</strong> : troupes non-citoyennes</li>
+                        </ul>
+                    </div>
+                    <div class="column">
+                        <h3>Équipement du Légionnaire</h3>
+                        <ul>
+                            <li><strong>Gladius</strong> : épée courte (50-60 cm)</li>
+                            <li><strong>Pilum</strong> : javelot lourd (2m)</li>
+                            <li><strong>Scutum</strong> : bouclier rectangulaire</li>
+                            <li><strong>Lorica segmentata</strong> : armure à bandes</li>
+                            <li><strong>Casque</strong> : galea avec protège-nuque</li>
+                            <li><strong>Caligae</strong> : sandales cloutées</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>Tactiques et Formations</h3>
+                <div class="highlight-box">
+                    <ul>
+                        <li><strong>Testudo (Tortue)</strong> : formation défensive avec boucliers imbriqués</li>
+                        <li><strong>Cuneus (Coin)</strong> : formation d'attaque en triangle</li>
+                        <li><strong>Triplex acies</strong> : disposition en trois lignes (hastati, principes, triarii)</li>
+                        <li><strong>Castra</strong> : camp fortifié construit chaque soir, identique partout</li>
+                        <li><strong>Discipline de fer</strong> : décimation en cas de lâcheté (1 soldat sur 10 exécuté)</li>
+                    </ul>
+                </div>
+
+                <h3>Les Grandes Victoires</h3>
+                <ul>
+                    <li><strong>Zama (202 av. J.-C.)</strong> : Scipion l'Africain vainc Hannibal</li>
+                    <li><strong>Alésia (52 av. J.-C.)</strong> : César assiège Vercingétorix</li>
+                    <li><strong>Actium (31 av. J.-C.)</strong> : Octave bat Antoine et Cléopâtre</li>
+                    <li><strong>Forêt de Teutobourg (9 ap. J.-C.)</strong> : désastre, 3 légions anéanties par Arminius</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 8: Architecture et Ingénierie -->
+        <div class="slide" data-slide="8">
+            <div class="content-box">
+                <h2>🏗️ Architecture et Ingénierie Romaine</h2>
+                
+                <h3>Les Innovations Techniques</h3>
+                <div class="highlight-box">
+                    <ul>
+                        <li><strong>Béton romain (opus caementicium)</strong> : mélange de chaux, pouzzolane et agrégats, plus solide que le béton moderne</li>
+                        <li><strong>Arc et voûte</strong> : permettent de construire des structures massives</li>
+                        <li><strong>Coupole</strong> : Panthéon possède la plus grande coupole non armée du monde (43m)</li>
+                        <li><strong>Aqueducs</strong> : système de canalisations sur arches pour acheminer l'eau</li>
+                        <li><strong>Routes pavées</strong> : 400 000 km de routes, "Tous les chemins mènent à Rome"</li>
+                    </ul>
+                </div>
+
+                <h3>Les Monuments Emblématiques</h3>
+                <div class="architecture-grid">
+                    <div class="arch-card">
+                        <div class="arch-title">Le Colisée</div>
+                        <p><strong>Construit :</strong> 70-80 ap. J.-C.</p>
+                        <p><strong>Capacité :</strong> 50 000 spectateurs</p>
+                        <p><strong>Usage :</strong> Combats de gladiateurs, chasses d'animaux (venationes), naumachies (batailles navales)</p>
+                        <p><strong>Innovation :</strong> Système de voûtes, 80 entrées, velum (toile) pour l'ombre</p>
+                    </div>
+                    <div class="arch-card">
+                        <div class="arch-title">Le Panthéon</div>
+                        <p><strong>Construit :</strong> 118-128 ap. J.-C. (Hadrien)</p>
+                        <p><strong>Coupole :</strong> 43,3m de diamètre</p>
+                        <p><strong>Oculus :</strong> Ouverture de 9m au sommet</p>
+                        <p><strong>Particularité :</strong> Parfaitement conservé, devenu église chrétienne</p>
+                    </div>
+                    <div class="arch-card">
+                        <div class="arch-title">Forum Romain</div>
+                        <p><strong>Période :</strong> VIIe siècle av. J.-C. - Ve siècle ap. J.-C.</p>
+                        <p><strong>Fonction :</strong> Centre politique, religieux et commercial</p>
+                        <p><strong>Monuments :</strong> Temple de Saturne, Arc de Septime Sévère, Curie, Basilique Julia</p>
+                    </div>
+                    <div class="arch-card">
+                        <div class="arch-title">Thermes de Caracalla</div>
+                        <p><strong>Construit :</strong> 212-216 ap. J.-C.</p>
+                        <p><strong>Capacité :</strong> 1600 baigneurs simultanés</p>
+                        <p><strong>Surface :</strong> 11 hectares</p>
+                        <p><strong>Équipements :</strong> Frigidarium, tepidarium, caldarium, bibliothèques, gymnases</p>
+                    </div>
+                    <div class="arch-card">
+                        <div class="arch-title">Aqueduc du Pont du Gard</div>
+                        <p><strong>Construit :</strong> Ier siècle ap. J.-C.</p>
+                        <p><strong>Hauteur :</strong> 49 mètres</p>
+                        <p><strong>Longueur :</strong> 275 mètres</p>
+                        <p><strong>Débit :</strong> 40 000 m³ d'eau par jour vers Nîmes</p>
+                    </div>
+                    <div class="arch-card">
+                        <div class="arch-title">Circus Maximus</div>
+                        <p><strong>Période :</strong> VIe siècle av. J.-C. - VIe siècle ap. J.-C.</p>
+                        <p><strong>Capacité :</strong> 250 000 spectateurs</p>
+                        <p><strong>Longueur :</strong> 600 mètres</p>
+                        <p><strong>Usage :</strong> Courses de chars (quadriges)</p>
+                    </div>
+                </div>
+
+                <h3>Les Routes Romaines</h3>
+                <div class="two-column">
+                    <div class="column">
+                        <h3>Construction</h3>
+                        <ul>
+                            <li>Fondation profonde (1-1,5m)</li>
+                            <li>Couches successives de pierres</li>
+                            <li>Surface pavée (via strata)</li>
+                            <li>Bombement central pour drainage</li>
+                            <li>Bornes milliaires tous les 1000 pas</li>
+                        </ul>
+                    </div>
+                    <div class="column">
+                        <h3>Principales Voies</h3>
+                        <ul>
+                            <li><strong>Via Appia</strong> : Rome-Brindisi (regina viarum)</li>
+                            <li><strong>Via Aurelia</strong> : Rome-Arles</li>
+                            <li><strong>Via Flaminia</strong> : Rome-Rimini</li>
+                            <li><strong>Via Egnatia</strong> : Adriatique-Byzance</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: La Société Romaine -->
+        <div class="slide" data-slide="9">
+            <div class="content-box">
+                <h2>👥 La Société Romaine</h2>
+                
+                <h3>La Hiérarchie Sociale</h3>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Patriciens</div>
+                            <p>Aristocratie héréditaire, descendants des fondateurs de Rome. Monopolisent les magistratures et le Sénat jusqu'aux lois liciniennes (367 av. J.-C.).</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Chevaliers (Equites)</div>
+                            <p>Classe aisée des commerçants et publicains (collecteurs d'impôts). Cens minimum : 400 000 sesterces.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Plébéiens</div>
+                            <p>Citoyens libres : artisans, commerçants, paysans. Obtiennent progressivement l'égalité politique (494-287 av. J.-C.).</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Affranchis (Liberti)</div>
+                            <p>Anciens esclaves libérés. Deviennent citoyens mais avec restrictions. Leurs enfants sont citoyens à part entière.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Esclaves (Servi)</div>
+                            <p>30-40% de la population. Prisonniers de guerre, débiteurs, nés en esclavage. Pas de droits, considérés comme des biens.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h3>La Famille Romaine (Familia)</h3>
+                <div class="highlight-box">
+                    <p><strong>Paterfamilias</strong> : Chef de famille avec pouvoir absolu (patria potestas) sur tous les membres : épouse, enfants, esclaves, clients. Droit de vie et de mort sur ses enfants.</p>
+                    <ul>
+                        <li><strong>Mariage</strong> : Arrangé, souvent politique. Dot (dos) apportée par la femme.</li>
+                        <li><strong>Femmes</strong> : Sous tutelle masculine toute leur vie. Gèrent la maison (domus), éduquent les enfants.</li>
+                        <li><strong>Enfants</strong> : Éducation stricte. Garçons apprennent lecture, écriture, rhétorique. Filles préparées au mariage.</li>
+                        <li><strong>Clientélisme</strong> : Système de patronage. Clients dépendent d'un patron pour protection et faveurs.</li>
+                    </ul>
+                </div>
+
+                <h3>La Vie Quotidienne</h3>
+                <div class="two-column">
+                    <div class="column">
+                        <h3>Habitation</h3>
+                        <ul>
+                            <li><strong>Domus</strong> : Maison patricienne avec atrium, impluvium, péristyle</li>
+                            <li><strong>Insula</strong> : Immeuble de rapport (5-7 étages) pour plébéiens</li>
+                            <li><strong>Villa</strong> : Domaine rural avec villa urbana (résidence) et villa rustica (exploitation)</li>
+                        </ul>
+                    </div>
+                    <div class="column">
+                        <h3>Alimentation</h3>
+                        <ul>
+                            <li><strong>Ientaculum</strong> : Petit-déjeuner léger</li>
+                            <li><strong>Prandium</strong> : Déjeuner rapide</li>
+                            <li><strong>Cena</strong> : Repas principal (soir), allongés sur des lits (triclinium)</li>
+                            <li>Base : pain, huile d'olive, vin, garum (sauce de poisson)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>Les Loisirs</h3>
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <span class="stat-number">175</span>
+                        <span class="stat-label">Jours fériés<br>par an</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">900</span>
+                        <span class="stat-label">Thermes publics<br>à Rome</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">10000</span>
+                        <span class="stat-label">Gladiateurs tués<br>par an</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">1M</span>
+                        <span class="stat-label">Habitants à Rome<br>(Ier siècle)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Religion et Mythologie -->
+        <div class="slide" data-slide="10">
+            <div class="content-box">
+                <h2>⚡ Religion et Mythologie Romaine</h2>
+                
+                <h3>Le Panthéon Romain</h3>
+                <div class="emperor-grid">
+                    <div class="emperor-card">
+                        <div class="emperor-name">Jupiter</div>
+                        <p>Roi des dieux, dieu du ciel et de la foudre. Équivalent de Zeus grec.</p>
+                    </div>
+                    <div class="emperor-card">
+                        <div class="emperor-name">Junon</div>
+                        <p>Reine des dieux, déesse du mariage et de la famille. Épouse de Jupiter.</p>
+                    </div>
+                    <div class="emperor-card">
+                        <div class="emperor-name">Neptune</div>
+                        <p>Dieu de la mer, des océans et des tremblements de terre. Frère de Jupiter.</p>
+                    </div>
+                    <div class="emperor-card">
+                        <div class="emperor-name">Mars</div>
+                        <p>Dieu de la guerre, père de Romulus et Rémus. Protecteur de Rome.</p>
+                    </div>
+                    <div class="emperor-card">
+                        <div class="emperor-name">Vénus</div>
+                        <p>Déesse de l'amour et de la beauté. Ancêtre mythique de la gens Julia (César).</p>
+                    </div>
+                    <div class="emperor-card">
+                        <div class="emperor-name">Minerve</div>
+                        <p>Déesse de la sagesse, des arts et de la stratégie militaire.</p>
+                    </div>
+                    <div class="emperor-card">
+                        <div class="emperor-name">Apollon</div>
+                        <p>Dieu du soleil, de la musique, de la poésie et de la prophétie.</p>
+                    </div>
+                    <div class="emperor-card">
+                        <div class="emperor-name">Diane</div>
+                        <p>Déesse de la chasse, de la lune et de la nature sauvage.</p>
+                    </div>
+                    <div class="emperor-card">
+                        <div class="emperor-name">Mercure</div>
+                        <p>Dieu du commerce, des voyageurs et messager des dieux.</p>
+                    </div>
+                    <div class="emperor-card">
+                        <div class="emperor-name">Vulcain</div>
+                        <p>Dieu du feu, des forges et des volcans.</p>
+                    </div>
+                    <div class="emperor-card">
+                        <div class="emperor-name">Cérès</div>
+                        <p>Déesse de l'agriculture, des moissons et de la fertilité.</p>
+                    </div>
+                    <div class="emperor-card">
+                        <div class="emperor-name">Bacchus</div>
+                        <p>Dieu du vin, de la vigne et de l'ivresse.</p>
+                    </div>
+                </div>
+
+                <h3>Pratiques Religieuses</h3>
+                <div class="two-column">
+                    <div class="column">
+                        <h3>Culte Public</h3>
+                        <ul>
+                            <li><strong>Pontifes</strong> : Collège de prêtres dirigé par le Pontifex Maximus</li>
+                            <li><strong>Augures</strong> : Interprètent la volonté des dieux (vol des oiseaux, entrailles)</li>
+                            <li><strong>Vestales</strong> : 6 prêtresses gardant le feu sacré de Vesta (30 ans de chasteté)</li>
+                            <li><strong>Flamines</strong> : Prêtres dédiés à une divinité spécifique</li>
+                            <li><strong>Sacrifices</strong> : Animaux offerts aux dieux (bœufs, moutons, porcs)</li>
+                        </ul>
+                    </div>
+                    <div class="column">
+                        <h3>Culte Privé</h3>
+                        <ul>
+                            <li><strong>Lares</strong> : Esprits protecteurs du foyer</li>
+                            <li><strong>Pénates</strong> : Dieux du garde-manger</li>
+                            <li><strong>Mânes</strong> : Âmes des ancêtres défunts</li>
+                            <li><strong>Lararium</strong> : Autel domestique</li>
+                            <li><strong>Rites funéraires</strong> : Incinération, banquet funèbre, jeux gladiateurs</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>Culte Impérial et Christianisme</h3>
+                <div class="highlight-box">
+                    <p><strong>Culte impérial</strong> : À partir d'Auguste, les empereurs sont divinisés après leur mort (apothéose). Culte obligatoire comme signe de loyauté politique.</p>
+                    <p><strong>Christianisme</strong> : Persécuté car refuse le culte impérial (Néron 64, Dèce 250, Dioclétien 303). Édit de Milan (313) : Constantin accorde la liberté religieuse. Théodose Ier (380) : christianisme religion d'État.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: Culture et Arts -->
+        <div class="slide" data-slide="11">
+            <div class="content-box">
+                <h2>🎭 Culture, Arts et Littérature</h2>
+                
+                <h3>La Littérature Latine</h3>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Cicéron (106-43 av. J.-C.)</div>
+                            <p>Orateur, philosophe, homme politique. Catilinaires, De Republica, De Officiis. Maître de la rhétorique latine.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">César (100-44 av. J.-C.)</div>
+                            <p>Commentaires sur la Guerre des Gaules, style sobre et précis. "Veni, vidi, vici".</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Virgile (70-19 av. J.-C.)</div>
+                            <p>Énéide (épopée nationale), Géorgiques, Bucoliques. Poète officiel d'Auguste.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Horace (65-8 av. J.-C.)</div>
+                            <p>Odes, Satires, Art poétique. "Carpe diem" (Cueille le jour).</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Ovide (43 av. J.-C. - 17 ap. J.-C.)</div>
+                            <p>Métamorphoses, Art d'aimer. Exilé par Auguste à Tomis (mer Noire).</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Sénèque (4 av. J.-C. - 65 ap. J.-C.)</div>
+                            <p>Philosophe stoïcien, précepteur de Néron. Lettres à Lucilius, tragédies.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Tacite (55-120 ap. J.-C.)</div>
+                            <p>Historien. Annales, Histoires, Germanie. Style dense et dramatique.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">Pline l'Ancien (23-79 ap. J.-C.)</div>
+                            <p>Histoire naturelle (37 volumes), encyclopédie du savoir antique. Mort lors de l'éruption du Vésuve.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h3>Théâtre et Spectacles</h3>
+                <div class="two-column">
+                    <div class="column">
+                        <h3>Genres Théâtraux</h3>
+                        <ul>
+                            <li><strong>Tragédie</strong> : Adaptations grecques (Sénèque)</li>
+                            <li><strong>Comédie</strong> : Plaute, Térence (inspirés de Ménandre)</li>
+                            <li><strong>Pantomime</strong> : Spectacle dansé et mimé</li>
+                            <li><strong>Atellane</strong> : Farce populaire improvisée</li>
+                        </ul>
+                    </div>
+                    <div class="column">
+                        <h3>Jeux du Cirque</h3>
+                        <ul>
+                            <li><strong>Munera</strong> : Combats de gladiateurs</li>
+                            <li><strong>Venationes</strong> : Chasses d'animaux exotiques</li>
+                            <li><strong>Naumachies</strong> : Batailles navales reconstituées</li>
+                            <li><strong>Courses de chars</strong> : 4 factions (Bleus, Verts, Rouges, Blancs)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>Arts Visuels</h3>
+                <div class="highlight-box">
+                    <ul>
+                        <li><strong>Sculpture</strong> : Portraits réalistes, statues équestres, reliefs historiques (Colonne Trajane)</li>
+                        <li><strong>Peinture</strong> : Fresques murales (styles pompéiens), portraits du Fayoum</li>
+                        <li><strong>Mosaïque</strong> : Sols décorés de tesselles (opus tessellatum), scènes mythologiques</li>
+                        <li><strong>Orfèvrerie</strong> : Bijoux, vaisselle en argent, camées</li>
+                    </ul>
+                </div>
+
+                <h3>Sciences et Techniques</h3>
+                <ul>
+                    <li><strong>Médecine</strong> : Galien (129-216), anatomie, chirurgie, pharmacopée</li>
+                    <li><strong>Géographie</strong> : Strabon, Ptolémée (cartes du monde connu)</li>
+                    <li><strong>Agronomie</strong> : Columelle, Varron (traités d'agriculture)</li>
+                    <li><strong>Droit</strong> : Code de Justinien (529-534), base du droit civil moderne</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 12: Économie et Commerce -->
+        <div class="slide" data-slide="12">
+            <div class="content-box">
+                <h2>💰 Économie et Commerce Romain</h2>
+                
+                <h3>L'Économie Romaine</h3>
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <span class="stat-number">400K</span>
+                        <span class="stat-label">km de routes<br>commerciales</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">200</span>
+                        <span class="stat-label">Tonnes d'or<br>par an (Espagne)</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">300K</span>
+                        <span class="stat-label">Tonnes de blé<br>importées/an</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">1000</span>
+                        <span class="stat-label">Navires dans<br>le port d'Ostie</span>
+                    </div>
+                </div>
+
+                <h3>Agriculture</h3>
+                <div class="two-column">
+                    <div class="column">
+                        <h3>Productions Principales</h3>
+                        <ul>
+                            <li><strong>Céréales</strong> : Blé (Égypte, Afrique du Nord, Sicile)</li>
+                            <li><strong>Vigne</strong> : Vin (Italie, Gaule, Espagne)</li>
+                            <li><strong>Olivier</strong> : Huile d'olive (Méditerranée)</li>
+                            <li><strong>Élevage</strong> : Moutons, porcs, bovins</li>
+                            <li><strong>Garum</strong> : Sauce de poisson fermenté (Espagne)</li>
+                        </ul>
+                    </div>
+                    <div class="column">
+                        <h3>Système Agraire</h3>
+                        <ul>
+                            <li><strong>Latifundia</strong> : Grands domaines esclavagistes</li>
+                            <li><strong>Villa rustica</strong> : Exploitation agricole</li>
+                            <li><strong>Colonat</strong> : Fermiers liés à la terre (IIIe siècle)</li>
+                            <li><strong>Annone</strong> : Distribution gratuite de blé à Rome</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>Commerce et Artisanat</h3>
+                <div class="highlight-box">
+                    <ul>
+                        <li><strong>Routes commerciales</strong> : Route de la soie (Chine), route de l'encens (Arabie), commerce avec l'Inde</li>
+                        <li><strong>Ports majeurs</strong> : Ostie (Rome), Alexandrie, Carthage, Éphèse</li>
+                        <li><strong>Produits importés</strong> : Soie, épices, ivoire, pierres précieuses, esclaves</li>
+                        <li><strong>Produits exportés</strong> : Vin, huile, céramique (terra sigillata), verrerie, armes</li>
+                        <li><strong>Corporations</strong> : Collegia d'artisans (boulangers, forgerons, potiers)</li>
+                    </ul>
+                </div>
+
+                <h3>Monnaie</h3>
+                <div class="emperor-grid">
+                    <div class="emperor-card">
+                        <div class="emperor-name">Aureus</div>
+                        <p>Pièce d'or (7,3g). Valeur : 25 deniers.</p>
+                    </div>
+                    <div class="emperor-card">
+                        <div class="emperor-name">Denier</div>
+                        <p>Pièce d'argent (3,9g). Monnaie de référence.</p>
+                    </div>
+                    <div class="emperor-card">
+                        <div class="emperor-name">Sesterce</div>
+                        <p>Pièce de bronze. Valeur : 1/4 de denier.</p>
+                    </div>
+                    <div class="emperor-card">
+                        <div class="emperor-name">As</div>
+                        <p>Pièce de cuivre. Valeur : 1/4 de sesterce.</p>
+                    </div>
+                </div>
+
+                <h3>Fiscalité</h3>
+                <ul>
+                    <li><strong>Tributum</strong> : Impôt foncier sur les provinces</li>
+                    <li><strong>Portoria</strong> : Taxes douanières (2,5-5%)</li>
+                    <li><strong>Vicesima hereditatium</strong> : Taxe sur les héritages (5%)</li>
+                    <li><strong>Publicains</strong> : Collecteurs d'impôts privés (très impopulaires)</li>
+                </ul>
+
+                <h3>Panem et Circenses (Du pain et des jeux)</h3>
+                <div class="highlight-box">
+                    <p>Politique sociale pour maintenir la paix sociale à Rome :</p>
+                    <ul>
+                        <li><strong>Annone</strong> : Distribution gratuite de blé à 200 000 citoyens romains</li>
+                        <li><strong>Jeux publics</strong> : 175 jours de spectacles gratuits par an</li>
+                        <li><strong>Thermes publics</strong> : Accès gratuit ou très bon marché</li>
+                        <li><strong>Évergétisme</strong> : Riches citoyens financent des constructions publiques</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: Déclin et Chute -->
+        <div class="slide" data-slide="13">
+            <div class="content-box">
+                <h2>📉 Le Déclin et la Chute de l'Empire</h2>
+                
+                <h3>La Crise du IIIe Siècle (235-284)</h3>
+                <div class="highlight-box">
+                    <p><strong>Anarchie militaire</strong> : 50 empereurs en 50 ans, la plupart assassinés par l'armée.</p>
+                    <ul>
+                        <li><strong>Invasions barbares</strong> : Germains, Goths franchissent le limes</li>
+                        <li><strong>Peste antonine</strong> : Épidémie décime la population (165-180)</li>
+                        <li><strong>Crise économique</strong> : Dévaluation monétaire, inflation galopante</li>
+                        <li><strong>Sécession</strong> : Empire des Gaules (260-274), Royaume de Palmyre (267-272)</li>
+                    </ul>
+                </div>
+
+                <h3>Les Réformes de Dioclétien et Constantin</h3>
+                <div class="two-column">
+                    <div class="column">
+                        <h3>Dioclétien (284-305)</h3>
+                        <ul>
+                            <li><strong>Tétrarchie</strong> : 4 empereurs (2 Augustes, 2 Césars)</li>
+                            <li><strong>Division</strong> : Empire d'Orient et d'Occident</li>
+                            <li><strong>Réforme fiscale</strong> : Capitatio-iugatio</li>
+                            <li><strong>Édit du Maximum</strong> : Contrôle des prix (échec)</li>
+                            <li><strong>Persécution</strong> : Dernière grande persécution des chrétiens (303)</li>
+                        </ul>
+                    </div>
+                    <div class="column">
+                        <h3>Constantin (306-337)</h3>
+                        <ul>
+                            <li><strong>Édit de Milan (313)</strong> : Liberté religieuse</li>
+                            <li><strong>Concile de Nicée (325)</strong> : Définit l'orthodoxie chrétienne</li>
+                            <li><strong>Constantinople (330)</strong> : Nouvelle capitale à Byzance</li>
+                            <li><strong>Solidus</strong> : Nouvelle monnaie d'or stable</li>
+                            <li><strong>Christianisation</strong> : Favorise l'Église chrétienne</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>Les Invasions Barbares</h3>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">376 - Wisigoths</div>
+                            <p>Fuyant les Huns, franchissent le Danube. Bataille d'Andrinople (378) : empereur Valens tué.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">406 - Grande Invasion</div>
+                            <p>Vandales, Suèves, Alains franchissent le Rhin gelé. Ravagent la Gaule.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">410 - Sac de Rome</div>
+                            <p>Alaric et les Wisigoths pillent Rome. Choc psychologique immense.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">451 - Champs Catalauniques</div>
+                            <p>Aetius et Théodoric Ier arrêtent Attila et les Huns près de Troyes.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">455 - Sac de Rome</div>
+                            <p>Vandales de Genséric pillent Rome pendant 14 jours.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">476 - Chute de l'Empire d'Occident</div>
+                            <p>Odoacre dépose Romulus Augustule, dernier empereur. Fin officielle de l'Empire romain d'Occident.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h3>Causes du Déclin</h3>
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <span class="stat-number">⚔️</span>
+                        <span class="stat-label">Invasions<br>barbares</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">💰</span>
+                        <span class="stat-label">Crise<br>économique</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">👥</span>
+                        <span class="stat-label">Dépopulation<br>et épidémies</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">🏛️</span>
+                        <span class="stat-label">Instabilité<br>politique</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">✝️</span>
+                        <span class="stat-label">Christianisation<br>(débat)</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">🛡️</span>
+                        <span class="stat-label">Barbarisation<br>de l'armée</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 14: L'Héritage de Rome -->
+        <div class="slide" data-slide="14">
+            <div class="content-box">
+                <h2>🌟 L'Héritage Éternel de Rome</h2>
+                
+                <h3>Empire Romain d'Orient (Byzance)</h3>
+                <div class="highlight-box">
+                    <p>L'Empire romain d'Orient survit jusqu'en <strong>1453</strong> avec la chute de Constantinople face aux Ottomans. 1000 ans de continuité romaine !</p>
+                    <ul>
+                        <li><strong>Justinien (527-565)</strong> : Reconquête de l'Occident, Code de Justinien, Sainte-Sophie</li>
+                        <li><strong>Langue</strong> : Grec remplace le latin comme langue officielle</li>
+                        <li><strong>Religion</strong> : Orthodoxie grecque, schisme avec Rome (1054)</li>
+                        <li><strong>Culture</strong> : Préserve l'héritage gréco-romain, transmet à l'Occident médiéval</li>
+                    </ul>
+                </div>
+
+                <h3>Héritages Politiques et Juridiques</h3>
+                <div class="two-column">
+                    <div class="column">
+                        <h3>Droit Romain</h3>
+                        <ul>
+                            <li><strong>Loi des XII Tables</strong> (450 av. J.-C.) : Premier code écrit</li>
+                            <li><strong>Droit civil</strong> : Propriété, contrats, successions</li>
+                            <li><strong>Présomption d'innocence</strong> : "In dubio pro reo"</li>
+                            <li><strong>Code Justinien</strong> : Base du droit continental moderne</li>
+                            <li><strong>Concepts</strong> : Habeas corpus, jurisprudence, avocat</li>
+                        </ul>
+                    </div>
+                    <div class="column">
+                        <h3>Institutions</h3>
+                        <ul>
+                            <li><strong>Sénat</strong> : Modèle pour parlements modernes</li>
+                            <li><strong>République</strong> : Res publica (chose publique)</li>
+                            <li><strong>Citoyenneté</strong> : Droits et devoirs civiques</li>
+                            <li><strong>Administration</strong> : Bureaucratie, provinces, recensement</li>
+                            <li><strong>Titres</strong> : Empereur, consul, dictateur, tribun</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>Héritages Culturels et Linguistiques</h3>
+                <div class="architecture-grid">
+                    <div class="arch-card">
+                        <div class="arch-title">Langues Romanes</div>
+                        <p>Français, italien, espagnol, portugais, roumain dérivent du latin vulgaire.</p>
+                        <p><strong>60% du vocabulaire anglais</strong> vient du latin (via le français).</p>
+                    </div>
+                    <div class="arch-card">
+                        <div class="arch-title">Alphabet Latin</div>
+                        <p>Utilisé par 2,6 milliards de personnes dans le monde.</p>
+                        <p>Base de l'écriture occidentale moderne.</p>
+                    </div>
+                    <div class="arch-card">
+                        <div class="arch-title">Calendrier</div>
+                        <p>Calendrier julien (César) puis grégorien (1582).</p>
+                        <p>Mois : Janvier (Janus), Mars (Mars), Juillet (Jules César), Août (Auguste).</p>
+                    </div>
+                    <div class="arch-card">
+                        <div class="arch-title">Chiffres Romains</div>
+                        <p>I, V, X, L, C, D, M encore utilisés aujourd'hui.</p>
+                        <p>Horloges, chapitres, siècles, Super Bowl.</p>
+                    </div>
+                </div>
+
+                <h3>Héritages Architecturaux et Techniques</h3>
+                <ul>
+                    <li><strong>Architecture</strong> : Arc, voûte, coupole, basilique (modèle des églises)</li>
+                    <li><strong>Urbanisme</strong> : Plan en damier, forum, aqueducs, égouts</li>
+                    <li><strong>Routes</strong> : Réseau routier européen suit souvent les voies romaines</li>
+                    <li><strong>Béton</strong> : Redécouvert à la Renaissance</li>
+                    <li><strong>Monuments</strong> : Colisée, Panthéon, Pont du Gard toujours debout</li>
+                </ul>
+
+                <h3>Expressions Latines Courantes</h3>
+                <div class="two-column">
+                    <div class="column">
+                        <ul>
+                            <li><strong>Carpe diem</strong> : Cueille le jour</li>
+                            <li><strong>Veni, vidi, vici</strong> : Je suis venu, j'ai vu, j'ai vaincu</li>
+                            <li><strong>Alea jacta est</strong> : Le sort en est jeté</li>
+                            <li><strong>Et tu, Brute?</strong> : Toi aussi, Brutus?</li>
+                            <li><strong>Memento mori</strong> : Souviens-toi que tu vas mourir</li>
+                        </ul>
+                    </div>
+                    <div class="column">
+                        <ul>
+                            <li><strong>In vino veritas</strong> : La vérité est dans le vin</li>
+                            <li><strong>Panem et circenses</strong> : Du pain et des jeux</li>
+                            <li><strong>Errare humanum est</strong> : L'erreur est humaine</li>
+                            <li><strong>Cogito ergo sum</strong> : Je pense donc je suis</li>
+                            <li><strong>Ad infinitum</strong> : À l'infini</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="quote">
+                    "Rome ne fut pas construite en un jour, mais elle a façonné le monde pour l'éternité."
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 15: Conclusion -->
+        <div class="slide" data-slide="15">
+            <div class="content-box" style="text-align: center;">
+                <h2>🏛️ Conclusion : Roma Aeterna 🏛️</h2>
+                
+                <div class="highlight-box">
+                    <h3>L'Empire qui a Changé le Monde</h3>
+                    <p style="font-size: 1.4rem;">De sa fondation légendaire en 753 av. J.-C. à la chute de Constantinople en 1453, Rome a dominé le monde pendant plus de <strong>2000 ans</strong>. Son influence perdure dans nos langues, nos lois, notre architecture, notre culture et nos institutions politiques.</p>
+                </div>
+
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <span class="stat-number">1200</span>
+                        <span class="stat-label">Années d'histoire<br>romaine</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">5M</span>
+                        <span class="stat-label">km² d'empire<br>à son apogée</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">70M</span>
+                        <span class="stat-label">Habitants dans<br>l'Empire</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">∞</span>
+                        <span class="stat-label">Influence sur<br>notre monde</span>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 40px;">Les Piliers de la Grandeur Romaine</h3>
+                <div class="two-column" style="margin-top: 30px;">
+                    <div class="column">
+                        <ul style="text-align: left;">
+                            <li>🏛️ <strong>Institutions républicaines</strong> innovantes</li>
+                            <li>⚔️ <strong>Armée disciplinée</strong> et efficace</li>
+                            <li>🏗️ <strong>Génie architectural</strong> et ingénierie</li>
+                            <li>⚖️ <strong>Droit romain</strong> universel</li>
+                            <li>🌍 <strong>Intégration</strong> des peuples conquis</li>
+                        </ul>
+                    </div>
+                    <div class="column">
+                        <ul style="text-align: left;">
+                            <li>📚 <strong>Culture gréco-romaine</strong> raffinée</li>
+                            <li>🛣️ <strong>Réseau d'infrastructures</strong> massif</li>
+                            <li>💰 <strong>Économie méditerranéenne</strong> unifiée</li>
+                            <li>🗣️ <strong>Latin</strong>, langue universelle</li>
+                            <li>✝️ <strong>Christianisme</strong>, héritage spirituel</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="quote" style="margin-top: 40px;">
+                    "Tous les chemins mènent à Rome"<br>
+                    <em style="font-size: 1.2rem; color: #ffd700;">- Proverbe médiéval</em>
+                </div>
+
+                <div class="quote">
+                    "Rome ne fut pas construite en un jour"<br>
+                    <em style="font-size: 1.2rem; color: #ffd700;">- Proverbe français</em>
+                </div>
+
+                <h2 style="margin-top: 50px; font-size: 3.5rem;">SPQR</h2>
+                <p style="font-size: 1.5rem; color: #ffed4e; font-style: italic;">Senatus Populusque Romanus</p>
+                <p style="font-size: 1.3rem; margin-top: 10px;">Le Sénat et le Peuple Romain</p>
+
+                <div style="margin-top: 50px; padding: 30px; background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 107, 107, 0.2)); border-radius: 20px;">
+                    <h3 style="color: #ffd700; margin-bottom: 20px;">Merci de votre attention !</h3>
+                    <p style="font-size: 1.3rem;">Cette présentation a exploré l'histoire fascinante de la Rome Antique, de ses origines légendaires à son héritage éternel qui continue de façonner notre monde moderne.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="navigation">
+        <button class="nav-btn" id="prevBtn">◀ Précédent</button>
+        <button class="nav-btn" id="nextBtn">Suivant ▶</button>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 15;
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const slideCounter = document.getElementById('slideCounter');
+        const progressBar = document.getElementById('progressBar');
+
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'prev');
+                if (index + 1 === currentSlide) {
+                    slide.classList.add('active');
+                } else if (index + 1 < currentSlide) {
+                    slide.classList.add('prev');
+                }
+            });
+
+            slideCounter.textContent = `${currentSlide} / ${totalSlides}`;
+            progressBar.style.width = (currentSlide / totalSlides * 100) + '%';
+            
+            prevBtn.disabled = currentSlide === 1;
+            nextBtn.disabled = currentSlide === totalSlides;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 1) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        prevBtn.addEventListener('click', prevSlide);
+        nextBtn.addEventListener('click', nextSlide);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevSlide();
+            }
+        });
+
+        createParticles();
+        updateSlide();
+    </script>
+</body>
+</html>
